@@ -1,3 +1,5 @@
+![qr-slip — Free QR Code Generator & Print Studio](docs/splash.jpg)
+
 # qr-slip
 
 A free, zero-backend QR code generator, fullscreen phone scanner view, and print studio. Everything runs 100% client-side in your browser — no accounts, no tracking redirects, and no expiring links.
