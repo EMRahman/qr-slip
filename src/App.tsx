@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Code2,
   Copy,
   Download,
   FileCode2,
@@ -33,10 +34,16 @@ import {
   generateQrSvg,
   renderQrExportCanvas,
 } from './utils/qrRender';
-import { decodeStateFromHash, DEFAULT_STATE, encodeStateToHash } from './utils/shareHash';
+import {
+  decodeLocation,
+  decodeStateFromHash,
+  DEFAULT_STATE,
+  encodeStateToHash,
+} from './utils/shareHash';
 import { QrPreviewCard } from './components/QrPreviewCard';
 import { PrintSheet } from './components/PrintSheet';
 import { FullscreenQrModal } from './components/FullscreenQrModal';
+import { ApiDocsModal } from './components/ApiDocsModal';
 
 const MODE_TABS: { id: PayloadMode; label: string; icon: typeof Link2 }[] = [
   { id: 'url', label: 'Link', icon: Link2 },
@@ -62,16 +69,20 @@ const PRINT_LAYOUTS: { id: PrintLayout; label: string; desc: string; icon: typeo
 ];
 
 export default function App() {
-  const [state, setState] = useState<QrSlipState>(() => {
-    const fromHash = decodeStateFromHash(window.location.hash);
-    return fromHash ?? DEFAULT_STATE;
-  });
+  const initialDecoded = useMemo(
+    () => decodeLocation(window.location.search, window.location.hash),
+    []
+  );
+
+  const [state, setState] = useState<QrSlipState>(() => initialDecoded?.state ?? DEFAULT_STATE);
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrError, setQrError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedAction, setCopiedAction] = useState<'image' | 'link' | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(Boolean(initialDecoded?.autoFullscreen));
+  const [isApiDocsOpen, setIsApiDocsOpen] = useState(false);
+  const autoPrintTriggeredRef = useRef(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('qr-slip-theme');
@@ -133,6 +144,15 @@ export default function App() {
       cancelled = true;
     };
   }, [payload, state.style]);
+
+  // Auto-trigger print dialog when ?print=1 is passed, once QR has rendered
+  useEffect(() => {
+    if (initialDecoded?.autoPrint && qrDataUrl && !autoPrintTriggeredRef.current) {
+      autoPrintTriggeredRef.current = true;
+      const timer = window.setTimeout(() => window.print(), 250);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialDecoded, qrDataUrl]);
 
   function showToast(message: string) {
     setToast(message);
@@ -267,6 +287,15 @@ export default function App() {
               <ShieldCheck size={14} />
               100% client-side · No expiring links
             </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setIsApiDocsOpen(true)}
+              title="Link to qr-slip from another website"
+            >
+              <Code2 size={15} />
+              URL API
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
@@ -858,7 +887,18 @@ export default function App() {
         <footer className="footer">
           <span>
             <strong>qr-slip</strong> — Open &amp; free forever. QR codes are generated directly in
-            your browser with zero tracking or servers.
+            your browser with zero tracking or servers. ·{' '}
+            <button
+              type="button"
+              className="footer-link-btn"
+              onClick={() => setIsApiDocsOpen(true)}
+            >
+              URL API
+            </button>{' '}
+            ·{' '}
+            <a href="./llms.txt" target="_blank" rel="noreferrer" className="footer-link">
+              llms.txt
+            </a>
           </span>
         </footer>
 
@@ -868,6 +908,13 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* URL API documentation modal */}
+      <ApiDocsModal
+        open={isApiDocsOpen}
+        onClose={() => setIsApiDocsOpen(false)}
+        state={state}
+      />
 
       {/* Fullscreen scan modal */}
       <FullscreenQrModal

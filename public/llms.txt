@@ -1,0 +1,46 @@
+# qr-slip
+
+> Free, 100% client-side QR code generator, fullscreen scanner view, and print studio.
+> Live URL: https://emrahman.github.io/qr-slip/
+> Repository: https://github.com/EMRahman/qr-slip
+
+## URL Integration API
+
+Any website, app, or agent can link to `qr-slip` with URL query parameters (or `#` hash parameters) to pre-generate a QR code ready for sharing, fullscreen phone scanning, or printing — with zero backend or API key required.
+
+Base URL:
+`https://emrahman.github.io/qr-slip/`
+
+### Payload Parameters (mode is auto-detected if `mode` is omitted)
+
+- `url` — Website URL to encode (Link mode). Example: `?url=https://example.com`
+- `text` — Plain text or note (Text mode). Example: `?text=Hello+world`
+- `ssid`, `password`, `encryption`, `hidden` — Wi-Fi login QR (Wi-Fi mode). `encryption`: `WPA` (default), `WEP`, or `nopass`. `hidden`: `1` for hidden SSID.
+- `email`, `subject`, `body` — Pre-filled Email QR (Email mode).
+- `sms`, `message` — Pre-filled SMS QR (SMS mode).
+- `mode=contact` with `firstName`, `lastName`, `org`, `phone`, `email`, `website` — vCard 3.0 Contact QR.
+- `mode` — Optional explicit mode override: `url`, `wifi`, `text`, `contact`, `email`, `sms`.
+
+### Presentation & Action Parameters
+
+- `title` — Heading displayed and printed below the QR code.
+- `subtitle` — Secondary caption displayed and printed below the title.
+- `layout` — Print Studio layout: `poster` (1x full page, default), `half` (2x half-page flyers), or `slips` (8x cuttable 2x4 cards).
+- `fg` — Foreground hex color (with or without `#`, e.g. `111827`).
+- `bg` — Background hex color (with or without `#`, e.g. `ffffff`).
+- `ec` — Error correction level: `L`, `M` (default), `Q`, or `H`.
+- `fullscreen=1` — Opens immediately into fullscreen phone scan mode (with Screen Wake Lock when supported).
+- `print=1` — Automatically opens the browser print dialog once the QR code renders.
+
+### Examples
+
+Open a printable poster for another web app:
+`https://emrahman.github.io/qr-slip/?url=https%3A%2F%2Fexample.com%2Fjoin&title=Join+CyberQueue&subtitle=Scan+to+join+the+queue&layout=poster`
+
+Open directly into the print dialog with 8 cuttable slips:
+`https://emrahman.github.io/qr-slip/?url=https%3A%2F%2Fexample.com%2Fjoin&title=Join+CyberQueue&layout=slips&print=1`
+
+Open directly into fullscreen scan mode on a phone:
+`https://emrahman.github.io/qr-slip/?url=https%3A%2F%2Fexample.com%2Fjoin&title=Join+CyberQueue&fullscreen=1`
+
+Privacy tip: All parameters also work in the URL hash (`#url=...&title=...`) so nothing is sent in HTTP request logs.
