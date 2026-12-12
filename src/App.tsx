@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Link2,
   Mail,
+  Maximize2,
   MessageSquare,
   Moon,
   Printer,
@@ -35,6 +36,7 @@ import {
 import { decodeStateFromHash, DEFAULT_STATE, encodeStateToHash } from './utils/shareHash';
 import { QrPreviewCard } from './components/QrPreviewCard';
 import { PrintSheet } from './components/PrintSheet';
+import { FullscreenQrModal } from './components/FullscreenQrModal';
 
 const MODE_TABS: { id: PayloadMode; label: string; icon: typeof Link2 }[] = [
   { id: 'url', label: 'Link', icon: Link2 },
@@ -69,6 +71,7 @@ export default function App() {
   const [qrError, setQrError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedAction, setCopiedAction] = useState<'image' | 'link' | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('qr-slip-theme');
@@ -761,12 +764,23 @@ export default function App() {
               summary={summary}
               style={state.style}
               error={qrError}
+              onOpenFullscreen={() => setIsFullscreen(true)}
             />
+
+            <button
+              type="button"
+              className="btn btn-primary btn-fullscreen"
+              disabled={!payload}
+              onClick={() => setIsFullscreen(true)}
+            >
+              <Maximize2 size={16} />
+              Fullscreen for Scanning
+            </button>
 
             <div className="action-grid">
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-secondary"
                 disabled={!payload}
                 onClick={handleCopyImage}
               >
@@ -854,6 +868,15 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* Fullscreen scan modal */}
+      <FullscreenQrModal
+        open={isFullscreen}
+        onClose={() => setIsFullscreen(false)}
+        qrDataUrl={qrDataUrl}
+        style={state.style}
+        summary={summary}
+      />
 
       {/* Print-only sheet */}
       <PrintSheet

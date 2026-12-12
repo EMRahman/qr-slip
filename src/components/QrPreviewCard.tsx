@@ -1,4 +1,4 @@
-import { AlertTriangle, QrCode } from 'lucide-react';
+import { AlertTriangle, Maximize2, QrCode } from 'lucide-react';
 import type { QrStyle } from '../types';
 import { checkContrast } from '../utils/payload';
 
@@ -8,6 +8,7 @@ interface QrPreviewCardProps {
   summary: string;
   style: QrStyle;
   error: string | null;
+  onOpenFullscreen: () => void;
 }
 
 export function QrPreviewCard({
@@ -16,18 +17,38 @@ export function QrPreviewCard({
   summary,
   style,
   error,
+  onOpenFullscreen,
 }: QrPreviewCardProps) {
   const contrast = checkContrast(style.fgColor, style.bgColor);
 
   return (
     <div className="preview-wrapper">
       <div
-        className="qr-card"
+        className={`qr-card ${qrDataUrl && payload ? 'qr-card-clickable' : ''}`}
         style={{
           backgroundColor: style.bgColor,
           color: style.fgColor,
         }}
+        onClick={qrDataUrl && payload ? onOpenFullscreen : undefined}
+        role={qrDataUrl && payload ? 'button' : undefined}
+        tabIndex={qrDataUrl && payload ? 0 : undefined}
+        onKeyDown={
+          qrDataUrl && payload
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpenFullscreen();
+                }
+              }
+            : undefined
+        }
+        title={qrDataUrl && payload ? 'Tap to show fullscreen for scanning' : undefined}
       >
+        {qrDataUrl && payload && (
+          <span className="qr-expand-badge" aria-hidden="true">
+            <Maximize2 size={14} />
+          </span>
+        )}
         {qrDataUrl && payload ? (
           <div className="qr-graphic-box">
             <img
