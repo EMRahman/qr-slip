@@ -10,12 +10,14 @@ import {
   Link2,
   Mail,
   MessageSquare,
+  Moon,
   Printer,
   QrCode,
   RotateCcw,
   Share2,
   ShieldCheck,
   Square,
+  Sun,
   Rows2,
   Trash2,
   UserRound,
@@ -67,7 +69,25 @@ export default function App() {
   const [qrError, setQrError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedAction, setCopiedAction] = useState<'image' | 'link' | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('qr-slip-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('qr-slip-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const payload = useMemo(() => buildQrPayload(state), [state]);
   const summary = useMemo(() => getDisplaySummary(state), [state]);
@@ -244,6 +264,16 @@ export default function App() {
               <ShieldCheck size={14} />
               100% client-side · No expiring links
             </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
